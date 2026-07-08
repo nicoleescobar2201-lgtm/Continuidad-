@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuidad de Funciones</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#f6f5f1;
+    --ink:#1c1f26;
+    --ink-soft:#565c68;
+    --rule:#d8d4c8;
+    --red:#2f5f8a;
+    --red-soft:#d7e3ec;
+    --margin:#3a72a3;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.6;
+  }
+
+  /* subtle ruled-paper texture */
+  .page{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 48px 100px 88px;
+    position:relative;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 37px,
+      var(--rule) 38px
+    );
+  }
+
+  .margin-line{
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:56px;
+    width:1.5px;
+    background:var(--margin);
+    opacity:0.55;
+  }
+
+  header{
+    padding:70px 0 40px 0;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--red);
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(2.6rem, 6vw, 4rem);
+    margin:6px 0 8px 0;
+    font-style:italic;
+    letter-spacing:-0.01em;
+  }
+
+  .subtitle{
+    color:var(--ink-soft);
+    font-size:1.02rem;
+    max-width:56ch;
+  }
+
+  section{
+    padding:38px 0;
+    border-top:1px solid var(--rule);
+  }
+
+  h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:1.7rem;
+    margin:0 0 18px 0;
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+  }
+
+  h2 .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.62em;
+    color:var(--red);
+    background:var(--red-soft);
+    padding:2px 8px;
+    border-radius:3px;
+    font-weight:500;
+    white-space:nowrap;
+  }
+
+  p{ margin:0 0 14px 0; }
+
+  .box{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-left:3px solid var(--red);
+    border-radius:2px;
+    padding:20px 24px;
+    margin:18px 0;
+  }
+
+  .conditions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin:6px 0 0 0;
+  }
+  .conditions .cond{
+    display:flex;
+    gap:14px;
+    align-items:baseline;
+  }
+  .conditions .roman{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--red);
+    font-size:0.85rem;
+    min-width:28px;
+  }
+
+  .equiv{
+    text-align:center;
+    margin:22px 0;
+    font-size:0.95rem;
+    color:var(--ink-soft);
+  }
+
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:26px;
+    margin-top:20px;
+  }
+  @media(max-width:680px){ .grid2{ grid-template-columns:1fr; } }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .card svg{
+    display:block;
+    width:100%;
+    height:auto;
+    background:#fcfbf8;
+  }
+  .card-label{
+    padding:14px 16px 16px 16px;
+    border-top:1px solid var(--rule);
+  }
+  .card-name{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:1.05rem;
+    margin:0 0 4px 0;
+  }
+  .card-fail{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    color:var(--red);
+    margin:0 0 8px 0;
+  }
+  .card-desc{
+    font-size:0.88rem;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  .checklist{
+    list-style:none;
+    margin:14px 0 0 0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .checklist li{
+    display:flex;
+    gap:10px;
+    align-items:baseline;
+    font-size:0.95rem;
+  }
+  .mark{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:500;
+    min-width:20px;
+  }
+  .mark.ok{ color:#3f7d4f; }
+  .mark.no{ color:var(--red); }
+
+  footer{
+    padding-top:40px;
+    color:var(--ink-soft);
+    font-size:0.82rem;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .katex{ font-size:1.06em; }
+
+  /* --- explorador interactivo --- */
+  .explorer{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius:6px;
+    padding:24px;
+    margin-top:18px;
+  }
+
+  .case-buttons{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .case-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    color:var(--ink-soft);
+    padding:8px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .case-btn:hover{ border-color:var(--red); color:var(--red); }
+  .case-btn.active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:#fff;
+  }
+
+  .explorer-layout{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:24px;
+    align-items:start;
+  }
+  @media(max-width:680px){ .explorer-layout{ grid-template-columns:1fr; } }
+
+  .canvas-wrap{
+    background:#fcfbf8;
+    border:1px solid var(--rule);
+    border-radius:4px;
+    padding:8px;
+  }
+  #graphCanvas{ display:block; width:100%; height:auto; touch-action:none; }
+
+  .slider-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:14px;
+  }
+  .slider-row label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.82rem;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  input[type="range"]{
+    flex:1;
+    -webkit-appearance:none;
+    height:4px;
+    background:var(--rule);
+    border-radius:2px;
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:16px; height:16px;
+    border-radius:50%;
+    background:var(--red);
+    cursor:pointer;
+    border:2px solid #fff;
+    box-shadow:0 0 0 1px var(--red);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:16px; height:16px;
+    border-radius:50%;
+    background:var(--red);
+    cursor:pointer;
+    border:2px solid #fff;
+    box-shadow:0 0 0 1px var(--red);
+  }
+
+  .readout{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .readout-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    border-bottom:1px solid var(--rule);
+    padding-bottom:10px;
+    font-size:0.92rem;
+  }
+  .readout-row .rlabel{ color:var(--ink-soft); }
+  .readout-row .rval{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .readout-row .rval.na{ color:var(--red); }
+
+  .verdict{
+    margin-top:6px;
+    padding:12px 14px;
+    background:var(--paper);
+    border-left:3px solid var(--red);
+    border-radius:2px;
+    font-size:0.88rem;
+    color:var(--ink-soft);
+  }
+  .verdict strong{ color:var(--ink); }
+
+  .explorer-hint{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin-top:14px;
+  }
+
+  /* --- listas de definición (álgebra / funciones elementales) --- */
+  .deflist{
+    display:flex;
+    flex-direction:column;
+    margin-top:6px;
+  }
+  .deflist .drow{
+    display:flex;
+    gap:20px;
+    padding:12px 0;
+    border-bottom:1px solid var(--rule);
+    align-items:baseline;
+  }
+  .deflist .drow:last-child{ border-bottom:none; }
+  .deflist .dterm{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.86rem;
+    color:var(--red);
+    min-width:190px;
+    flex-shrink:0;
+  }
+  .deflist .ddesc{
+    color:var(--ink-soft);
+    font-size:0.92rem;
+  }
+
+  /* --- teoremas --- */
+  .theorem{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius:4px;
+    padding:20px 24px;
+    margin:16px 0;
+    position:relative;
+    padding-left:28px;
+  }
+  .theorem::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:4px;
+    background:var(--red);
+    border-radius:4px 0 0 4px;
+  }
+  .theorem .th-eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--red);
+  }
+  .theorem .th-name{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:1.15rem;
+    margin:4px 0 10px 0;
+  }
+  .theorem .th-body{
+    font-size:0.94rem;
+    color:var(--ink);
+  }
+  .theorem .th-body p:last-child{ margin-bottom:0; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="margin-line"></div>
+
+  <header>
+    <div class="eyebrow">Cálculo &middot; Límites y continuidad</div>
+    <h1>Continuidad</h1>
+    <p class="subtitle">Cuándo una función no tiene "saltos" en un punto, qué formas toman las distintas discontinuidades, y qué garantiza la continuidad en un intervalo completo.</p>
+  </header>
+
+  <section>
+    <h2>Criterio de continuidad <span class="tag">definición</span></h2>
+    <p>Se dice que $f$ es continua en $x = a$ cuando se cumplen, simultáneamente, tres condiciones:</p>
+
+    <div class="box">
+      <div class="conditions">
+        <div class="cond"><span class="roman">(i)</span><span>$\displaystyle\lim_{x \to a} f(x) = L$ &nbsp;<span style="color:var(--ink-soft); font-size:0.85em;">— el límite existe</span></span></div>
+        <div class="cond"><span class="roman">(ii)</span><span>$f(a)$ existe &nbsp;<span style="color:var(--ink-soft); font-size:0.85em;">— la función está definida en $a$</span></span></div>
+        <div class="cond"><span class="roman">(iii)</span><span>$\displaystyle\lim_{x \to a} f(x) = f(a)$ &nbsp;<span style="color:var(--ink-soft); font-size:0.85em;">— el límite coincide con el valor de la función</span></span></div>
+      </div>
+    </div>
+
+    <p>La condición (i) — que el límite exista — equivale a que los límites laterales existan y sean iguales:</p>
+    <div class="equiv">
+      $$\lim_{x \to a} f(x) = L \quad\Longleftrightarrow\quad \lim_{x \to a^{+}} f(x) = \lim_{x \to a^{-}} f(x) = L$$
+    </div>
+    <p>Si cualquiera de las tres condiciones falla, $f$ es <strong>discontinua</strong> en $a$. Cuál condición falla determina qué tipo de discontinuidad es.</p>
+  </section>
+
+  <section>
+    <h2>Álgebra de funciones continuas <span class="tag">propiedades</span></h2>
+    <p>La continuidad se hereda bajo las operaciones usuales. Si $f$ y $g$ son continuas en $x = a$, entonces también lo son:</p>
+    <div class="box">
+      <div class="conditions">
+        <div class="cond"><span class="roman">+</span><span>$f(x) + g(x)$ &nbsp;<span style="color:var(--ink-soft); font-size:0.85em;">y también $f(x) - g(x)$</span></span></div>
+        <div class="cond"><span class="roman">&times;</span><span>$f(x) \cdot g(x)$ &nbsp;<span style="color:var(--ink-soft); font-size:0.85em;">el producto de continuas es continuo</span></span></div>
+        <div class="cond"><span class="roman">&divide;</span><span>$\dfrac{f(x)}{g(x)}$, siempre que $g(a) \neq 0$ &nbsp;<span style="color:var(--ink-soft); font-size:0.85em;">el cociente falla donde el denominador se anula</span></span></div>
+        <div class="cond"><span class="roman">&deg;</span><span>$(f \circ g)(x) = f(g(x))$ &nbsp;<span style="color:var(--ink-soft); font-size:0.85em;">si $g$ es continua en $a$ y $f$ es continua en $g(a)$</span></span></div>
+      </div>
+    </div>
+    <p>En la práctica, esto es lo que permite decir "esta función es continua en su dominio" sin revisar los tres criterios punto por punto: basta con reconocer que se construyó combinando piezas ya conocidas como continuas.</p>
+  </section>
+
+  <section>
+    <h2>Funciones elementales <span class="tag">referencia</span></h2>
+    <p>Estas familias de funciones son continuas en todo su dominio natural; la discontinuidad solo aparece donde el dominio las excluye.</p>
+    <div class="deflist">
+      <div class="drow"><span class="dterm">Polinomios</span><span class="ddesc">continuos en todo $\mathbb{R}$ — nunca tienen huecos ni saltos.</span></div>
+      <div class="drow"><span class="dterm">Racionales $\dfrac{p(x)}{q(x)}$</span><span class="ddesc">continuas donde $q(x) \neq 0$; en las raíces de $q$ suele haber discontinuidad evitable o infinita.</span></div>
+      <div class="drow"><span class="dterm">Raíz $\sqrt[n]{x}$</span><span class="ddesc">continua en todo su dominio: $\mathbb{R}$ si $n$ es impar, $[0,\infty)$ si $n$ es par.</span></div>
+      <div class="drow"><span class="dterm">$\sin x, \cos x$</span><span class="ddesc">continuas en todo $\mathbb{R}$, sin excepciones.</span></div>
+      <div class="drow"><span class="dterm">$\tan x$</span><span class="ddesc">continua salvo en $x = \frac{\pi}{2} + k\pi$, donde presenta discontinuidad infinita (asíntota vertical).</span></div>
+      <div class="drow"><span class="dterm">$e^x$</span><span class="ddesc">continua en todo $\mathbb{R}$.</span></div>
+      <div class="drow"><span class="dterm">$\ln x$</span><span class="ddesc">continua en su dominio $(0, \infty)$.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tipos de discontinuidad <span class="tag">casos</span></h2>
+    <div class="grid2">
+
+      <div class="card">
+        <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+          <line x1="30" y1="160" x2="270" y2="160" stroke="#1c1f26" stroke-width="1.4"/>
+          <line x1="45" y1="180" x2="45" y2="20" stroke="#1c1f26" stroke-width="1.4"/>
+          <path d="M 55 130 Q 100 70, 145 78 T 230 55" fill="none" stroke="#2f5f8a" stroke-width="2"/>
+          <circle cx="145" cy="78" r="4" fill="#1c1f26"/>
+          <line x1="145" y1="78" x2="145" y2="160" stroke="#1c1f26" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <line x1="45" y1="78" x2="145" y2="78" stroke="#1c1f26" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <text x="30" y="82" font-size="13" font-style="italic" fill="#1c1f26">L</text>
+          <text x="140" y="176" font-size="13" font-style="italic" fill="#1c1f26">a</text>
+        </svg>
+        <div class="card-label">
+          <p class="card-name">Discontinuidad evitable / removible</p>
+          <p class="card-fail">falla (ii) — $f(a)$ no existe</p>
+          <p class="card-desc">El límite existe, pero la función no está definida en $a$. Se "repara" definiendo $f(a) = \displaystyle\lim_{x\to a} f(x)$.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+          <line x1="30" y1="160" x2="270" y2="160" stroke="#1c1f26" stroke-width="1.4"/>
+          <line x1="45" y1="180" x2="45" y2="20" stroke="#1c1f26" stroke-width="1.4"/>
+          <path d="M 55 130 Q 100 90, 148 88" fill="none" stroke="#2f5f8a" stroke-width="2"/>
+          <path d="M 148 55 Q 190 40, 230 25" fill="none" stroke="#2f5f8a" stroke-width="2"/>
+          <circle cx="148" cy="88" r="4" fill="#fff" stroke="#1c1f26" stroke-width="1.4"/>
+          <circle cx="148" cy="55" r="4" fill="#1c1f26"/>
+          <line x1="148" y1="55" x2="148" y2="160" stroke="#1c1f26" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <line x1="45" y1="55" x2="148" y2="55" stroke="#1c1f26" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <line x1="45" y1="88" x2="148" y2="88" stroke="#1c1f26" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <text x="28" y="59" font-size="13" font-style="italic" fill="#1c1f26">L₂</text>
+          <text x="28" y="92" font-size="13" font-style="italic" fill="#1c1f26">L₁</text>
+          <text x="143" y="176" font-size="13" font-style="italic" fill="#1c1f26">a</text>
+        </svg>
+        <div class="card-label">
+          <p class="card-name">Discontinuidad esencial / inevitable</p>
+          <p class="card-fail">falla (i) — los límites laterales difieren</p>
+          <p class="card-desc">$\displaystyle\lim_{x\to a^-} f(x) \neq \lim_{x\to a^+} f(x)$. Hay un salto real; no se puede "tapar" redefiniendo un punto.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+          <line x1="30" y1="160" x2="270" y2="160" stroke="#1c1f26" stroke-width="1.4"/>
+          <line x1="45" y1="180" x2="45" y2="20" stroke="#1c1f26" stroke-width="1.4"/>
+          <path d="M 60 100 Q 90 55, 140 60 T 200 130 Q 220 155, 250 100" fill="none" stroke="#2f5f8a" stroke-width="2" stroke-dasharray="5,4"/>
+        </svg>
+        <div class="card-label">
+          <p class="card-name">No es función</p>
+          <p class="card-fail">falla la definición misma de función</p>
+          <p class="card-desc">Para algún $x$ hay más de un valor asociado (no pasa el test de la recta vertical), así que "continuidad" ni siquiera aplica.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+          <line x1="30" y1="160" x2="270" y2="160" stroke="#1c1f26" stroke-width="1.4"/>
+          <line x1="45" y1="180" x2="45" y2="20" stroke="#1c1f26" stroke-width="1.4"/>
+          <path d="M 55 135 Q 100 60, 150 65 T 240 30" fill="none" stroke="#2f5f8a" stroke-width="2"/>
+          <circle cx="150" cy="65" r="4" fill="#1c1f26"/>
+          <line x1="150" y1="65" x2="150" y2="160" stroke="#1c1f26" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <line x1="45" y1="65" x2="150" y2="65" stroke="#1c1f26" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <text x="28" y="69" font-size="13" font-style="italic" fill="#1c1f26">L</text>
+          <text x="145" y="176" font-size="13" font-style="italic" fill="#1c1f26">a</text>
+        </svg>
+        <div class="card-label">
+          <p class="card-name">Función continua en $a$</p>
+          <p class="card-fail" style="color:#3f7d4f;">se cumplen (i), (ii) y (iii)</p>
+          <p class="card-desc">El límite existe, $f(a)$ existe, y ambos coinciden: la curva pasa por el punto sin quiebres.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+          <line x1="30" y1="160" x2="270" y2="160" stroke="#1c1f26" stroke-width="1.4"/>
+          <line x1="150" y1="180" x2="150" y2="20" stroke="#1c1f26" stroke-width="1.4"/>
+          <line x1="149.5" y1="20" x2="149.5" y2="160" stroke="#8a8f99" stroke-width="1" stroke-dasharray="3,3"/>
+          <path d="M 60 40 Q 120 60, 145 155" fill="none" stroke="#2f5f8a" stroke-width="2"/>
+          <path d="M 155 25 Q 180 120, 240 140" fill="none" stroke="#2f5f8a" stroke-width="2"/>
+          <text x="152" y="176" font-size="13" font-style="italic" fill="#1c1f26">a</text>
+        </svg>
+        <div class="card-label">
+          <p class="card-name">Discontinuidad infinita</p>
+          <p class="card-fail">falla (i) — el límite diverge</p>
+          <p class="card-desc">$\displaystyle\lim_{x\to a^-} f(x)$ y/o $\displaystyle\lim_{x\to a^+} f(x)$ tienden a $\pm\infty$: hay una asíntota vertical en $x = a$. Es un caso particular de discontinuidad esencial.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Explora tú mismo <span class="tag">interactivo</span></h2>
+    <p>Elige un caso y desliza el control para mover $x$ a lo largo de la curva. Observa qué pasa con $f(x)$ cuando $x$ se acerca a $a$ desde la izquierda y desde la derecha, y compáralo con el valor real de $f(a)$.</p>
+
+    <div class="explorer">
+      <div class="case-buttons">
+        <button class="case-btn active" data-case="continua">Continua</button>
+        <button class="case-btn" data-case="evitable">Evitable</button>
+        <button class="case-btn" data-case="esencial">Esencial</button>
+      </div>
+
+      <div class="explorer-layout">
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="graphCanvas" width="600" height="380"></canvas>
+          </div>
+          <div class="slider-row">
+            <label>x =</label>
+            <input type="range" id="xSlider" min="0" max="500" value="0" step="1">
+            <label id="xLabel">0.00</label>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div class="readout-row"><span class="rlabel">$x$ actual</span><span class="rval" id="rX">0.00</span></div>
+          <div class="readout-row"><span class="rlabel">$f(x)$</span><span class="rval" id="rFx">—</span></div>
+          <div class="readout-row"><span class="rlabel">$\lim_{x\to a^-} f(x)$</span><span class="rval" id="rLimLeft">—</span></div>
+          <div class="readout-row"><span class="rlabel">$\lim_{x\to a^+} f(x)$</span><span class="rval" id="rLimRight">—</span></div>
+          <div class="readout-row"><span class="rlabel">$f(a)$</span><span class="rval" id="rFa">—</span></div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+      </div>
+      <p class="explorer-hint">El punto rojo sobre la curva es $(x, f(x))$. La línea punteada marca $x = a$.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Continuidad en un intervalo <span class="tag">extensión</span></h2>
+    <p>El criterio anterior es puntual — se evalúa en un solo $a$. Para hablar de continuidad en todo un tramo, se extiende punto por punto:</p>
+    <div class="deflist">
+      <div class="drow"><span class="dterm">En $(a, b)$ abierto</span><span class="ddesc">$f$ es continua en el intervalo si es continua en cada punto interior.</span></div>
+      <div class="drow"><span class="dterm">En $[a, b]$ cerrado</span><span class="ddesc">además de ser continua en $(a,b)$, se exige continuidad lateral en los extremos.</span></div>
+    </div>
+    <div class="equiv">
+      $$\lim_{x \to a^{+}} f(x) = f(a) \qquad\text{y}\qquad \lim_{x \to b^{-}} f(x) = f(b)$$
+    </div>
+    <p>Esto tiene sentido: en el extremo $a$ solo existen valores de $x$ a la derecha dentro del intervalo, así que solo se puede pedir el límite lateral que sí está definido.</p>
+  </section>
+
+  <section>
+    <h2>Teoremas fundamentales <span class="tag">consecuencias</span></h2>
+    <p>La continuidad en un intervalo cerrado no es solo una formalidad: garantiza propiedades muy fuertes sobre el comportamiento de $f$.</p>
+
+    <div class="theorem">
+      <div class="th-eyebrow">Teorema del valor intermedio</div>
+      <p class="th-name">Teorema de Bolzano</p>
+      <div class="th-body">
+        <p>Si $f$ es continua en $[a,b]$ y $k$ es cualquier valor entre $f(a)$ y $f(b)$, entonces existe al menos un $c \in (a,b)$ tal que $f(c) = k$.</p>
+        <p>Caso particular muy usado: si $f(a)$ y $f(b)$ tienen signos opuestos, es decir $f(a)\cdot f(b) < 0$, entonces existe $c \in (a,b)$ con $f(c) = 0$ — la función tiene al menos una raíz en el intervalo. Esta es la base de métodos numéricos como bisección.</p>
+      </div>
+    </div>
+
+    <div class="theorem">
+      <div class="th-eyebrow">Teorema de los valores extremos</div>
+      <p class="th-name">Teorema de Weierstrass</p>
+      <div class="th-body">
+        <p>Si $f$ es continua en un intervalo cerrado $[a,b]$, entonces $f$ alcanza un valor máximo absoluto y un valor mínimo absoluto en algún punto de $[a,b]$.</p>
+        <p>La hipótesis de que el intervalo sea <em>cerrado</em> y la función <em>continua</em> es esencial: si el intervalo fuera abierto, o si $f$ tuviera una discontinuidad, la función podría "escaparse" sin alcanzar nunca su máximo o mínimo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ejemplo de verificación <span class="tag">aplicación</span></h2>
+    <p>Al evaluar las tres condiciones sobre una función dada en un punto $a$, se obtuvo:</p>
+    <ul class="checklist">
+      <li><span class="mark ok">(i) ✓</span><span>el límite $\displaystyle\lim_{x\to a} f(x)$ existe</span></li>
+      <li><span class="mark ok">(ii) ✓</span><span>$f(a)$ existe</span></li>
+      <li><span class="mark no">(iii) ✗</span><span>falla &mdash; $\displaystyle\lim_{x\to a} f(x) \neq f(a)$</span></li>
+    </ul>
+    <div class="box">
+      <p style="margin:0;">Como (i) y (ii) se cumplen pero (iii) falla, se trata de una <strong>discontinuidad evitable</strong>. Redefiniendo $f(a) = \displaystyle\lim_{x\to a} f(x)$, la función se vuelve continua en $a$.</p>
+    </div>
+  </section>
+
+  <footer>
+    Notas de clase &middot; continuidad de funciones
+  </footer>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "$", right: "$", display: false}
+      ]
+    });
+  });
+</script>
+
+<script>
+(function(){
+  const canvas = document.getElementById('graphCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const padL = 46, padR = 20, padT = 20, padB = 40;
+  const xMin = 0, xMax = 5, yMin = 0, yMax = 5;
+  const a = 2.5;
+
+  const INK = '#1c1f26', INK_SOFT = '#8a8f99', RED = '#2f5f8a', RULE = '#e4e0d4';
+
+  function toPx(x, y){
+    return {
+      px: padL + (x - xMin) / (xMax - xMin) * (W - padL - padR),
+      py: (H - padB) - (y - yMin) / (yMax - yMin) * (H - padT - padB)
+    };
+  }
+
+  // --- funciones para cada caso ---
+  function base(x){ return 0.9 + 0.9 * Math.sqrt(Math.max(x, 0) + 0.3); }
+
+  const cases = {
+    continua: {
+      f: function(x){ return base(x); },
+      hasHole: false,
+      faExists: true,
+      leftLimit: base(a),
+      rightLimit: base(a),
+      faValue: base(a)
+    },
+    evitable: {
+      f: function(x){ return base(x); }, // indefinida en a
+      hasHole: true,
+      faExists: false,
+      leftLimit: base(a),
+      rightLimit: base(a),
+      faValue: null
+    },
+    esencial: {
+      f: function(x){ return x < a ? base(x) : base(x) + 1.2; },
+      hasHole: false,
+      faExists: true,
+      leftLimit: base(a),
+      rightLimit: base(a) + 1.2,
+      faValue: base(a) + 1.2 // definida en la rama derecha (punto cerrado)
+    }
+  };
+
+  let currentCase = 'continua';
+  let currentX = 0;
+
+  function drawAxes(){
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    const o = toPx(xMin, yMin);
+    const xEnd = toPx(xMax, yMin);
+    const yEnd = toPx(xMin, yMax);
+    ctx.moveTo(o.px, o.py); ctx.lineTo(xEnd.px + 6, xEnd.py);
+    ctx.moveTo(o.px, o.py); ctx.lineTo(yEnd.px, yEnd.py - 6);
+    ctx.stroke();
+
+    // marca de a
+    const ap = toPx(a, yMin);
+    ctx.strokeStyle = RULE;
+    ctx.setLineDash([4,4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ap.px, toPx(a, yMax).py);
+    ctx.lineTo(ap.px, ap.py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = INK;
+    ctx.font = 'italic 13px Georgia, serif';
+    ctx.fillText('a', ap.px - 3, ap.py + 18);
+    ctx.fillText('x', xEnd.px + 8, xEnd.py + 4);
+    ctx.fillText('y', yEnd.px - 12, yEnd.py - 8);
+  }
+
+  function drawCurve(){
+    const c = cases[currentCase];
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = 2.2;
+
+    if (currentCase === 'esencial'){
+      // rama izquierda
+      ctx.beginPath();
+      for (let x = xMin; x <= a; x += 0.02){
+        const p = toPx(x, c.f(x));
+        if (x === xMin) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+      }
+      ctx.stroke();
+      // rama derecha
+      ctx.beginPath();
+      for (let x = a; x <= xMax; x += 0.02){
+        const p = toPx(x, c.f(x));
+        if (x === a) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+      }
+      ctx.stroke();
+
+      // punto abierto (izquierda) y cerrado (derecha)
+      const openP = toPx(a, c.leftLimit);
+      ctx.fillStyle = '#fcfbf8';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(openP.px, openP.py, 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+      const closedP = toPx(a, c.rightLimit);
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(closedP.px, closedP.py, 4.5, 0, Math.PI*2); ctx.fill();
+
+    } else if (currentCase === 'evitable'){
+      ctx.beginPath();
+      for (let x = xMin; x <= xMax; x += 0.02){
+        if (Math.abs(x - a) < 0.02) continue;
+        const p = toPx(x, c.f(x));
+        if (x === xMin) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+      }
+      ctx.stroke();
+      const openP = toPx(a, base(a));
+      ctx.fillStyle = '#fcfbf8';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(openP.px, openP.py, 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+    } else {
+      ctx.beginPath();
+      for (let x = xMin; x <= xMax; x += 0.02){
+        const p = toPx(x, c.f(x));
+        if (x === xMin) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+      }
+      ctx.stroke();
+      const dotP = toPx(a, c.faValue);
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(dotP.px, dotP.py, 4.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  function drawMovingPoint(){
+    const c = cases[currentCase];
+    const isHole = (currentCase === 'evitable' && Math.abs(currentX - a) < 0.02);
+    if (isHole) return;
+
+    const y = c.f(currentX);
+    const p = toPx(currentX, y);
+
+    ctx.strokeStyle = INK_SOFT;
+    ctx.setLineDash([3,3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(p.px, toPx(xMin,y).py === undefined ? p.py : (H - padB));
+    ctx.moveTo(p.px, H - padB); ctx.lineTo(p.px, p.py);
+    ctx.moveTo(padL, p.py); ctx.lineTo(p.px, p.py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = RED;
+    ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+
+  function fmt(v){
+    if (v === null || v === undefined) return 'no existe';
+    return v.toFixed(2);
+  }
+
+  function updateReadout(){
+    const c = cases[currentCase];
+    const isHole = (currentCase === 'evitable' && Math.abs(currentX - a) < 0.02);
+
+    document.getElementById('rX').textContent = currentX.toFixed(2);
+    const fxEl = document.getElementById('rFx');
+    if (isHole){ fxEl.textContent = 'no definido'; fxEl.classList.add('na'); }
+    else { fxEl.textContent = fmt(c.f(currentX)); fxEl.classList.remove('na'); }
+
+    document.getElementById('rLimLeft').textContent = fmt(c.leftLimit);
+    document.getElementById('rLimRight').textContent = fmt(c.rightLimit);
+
+    const faEl = document.getElementById('rFa');
+    faEl.textContent = c.faExists ? fmt(c.faValue) : 'no existe';
+    faEl.classList.toggle('na', !c.faExists);
+
+    const verdict = document.getElementById('verdict');
+    if (currentCase === 'continua'){
+      verdict.innerHTML = '<strong>(i) ✓ (ii) ✓ (iii) ✓</strong> — los límites laterales coinciden, $f(a)$ existe y ambos son iguales. $f$ es continua en $a$.';
+    } else if (currentCase === 'evitable'){
+      verdict.innerHTML = '<strong>(i) ✓ (ii) ✗</strong> — el límite existe, pero $f(a)$ no está definida. Discontinuidad evitable: bastaría con definir $f(a) = ' + fmt(c.leftLimit) + '$.';
+    } else {
+      verdict.innerHTML = '<strong>(i) ✗</strong> — $\\lim_{x\\to a^-} f(x) = ' + fmt(c.leftLimit) + '$ pero $\\lim_{x\\to a^+} f(x) = ' + fmt(c.rightLimit) + '$. Discontinuidad esencial: el salto no se puede reparar.';
+    }
+    if (window.renderMathInElement){
+      renderMathInElement(verdict, { delimiters: [{left:'$', right:'$', display:false}] });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    drawAxes();
+    drawCurve();
+    drawMovingPoint();
+    updateReadout();
+  }
+
+  document.querySelectorAll('.case-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.case-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentCase = btn.dataset.case;
+      draw();
+    });
+  });
+
+  const slider = document.getElementById('xSlider');
+  slider.addEventListener('input', function(){
+    currentX = xMin + (slider.value / 500) * (xMax - xMin);
+    document.getElementById('xLabel').textContent = currentX.toFixed(2);
+    draw();
+  });
+
+  document.addEventListener('DOMContentLoaded', draw);
+  if (document.readyState !== 'loading') draw();
+})();
+</script>
+
+</body>
+</html>
